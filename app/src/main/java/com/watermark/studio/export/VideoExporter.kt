@@ -14,6 +14,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.OverlayEffect
 import androidx.media3.effect.Presentation
+import androidx.media3.effect.TextureOverlay
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.EditedMediaItemSequence
@@ -63,7 +64,7 @@ class VideoExporter(private val context: Context) {
 
         val snapshot = layers.map { it.snapshot() }
         val overlay = DynamicWatermarkCanvasOverlay(snapshot)
-        val overlayEffect = OverlayEffect(ImmutableList.of(overlay))
+        val overlayEffect = OverlayEffect(ImmutableList.of<TextureOverlay>(overlay))
 
         val videoEffects = mutableListOf<androidx.media3.common.Effect>()
         if (config.targetHeight > 0) {
@@ -77,7 +78,7 @@ class VideoExporter(private val context: Context) {
             .setEffects(effects)
             .build()
 
-        val sequence = EditedMediaItemSequence.Builder(editedItem).build()
+        val sequence = EditedMediaItemSequence(editedItem)
         val composition = Composition.Builder(sequence)
             .setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL)
             .build()
