@@ -25,6 +25,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
@@ -125,6 +128,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        setupSystemBarInsets()
 
         exporter = VideoExporter(this)
         initPlayer()
@@ -135,6 +139,38 @@ class MainActivity : AppCompatActivity() {
 
         lastFrameMs = System.currentTimeMillis()
         mainHandler.post(frameTickRunnable)
+    }
+
+    private fun setupSystemBarInsets() {
+        val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+        insetsController.isAppearanceLightStatusBars = false
+        insetsController.isAppearanceLightNavigationBars = false
+
+        val baseTopPadL = binding.topBar.paddingLeft
+        val baseTopPadT = binding.topBar.paddingTop
+        val baseTopPadR = binding.topBar.paddingRight
+        val baseTopPadB = binding.topBar.paddingBottom
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.rootContainer) { view, windowInsets ->
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.setPadding(insets.left, 0, insets.right, 0)
+            binding.topBar.setPadding(
+                baseTopPadL,
+                baseTopPadT + insets.top,
+                baseTopPadR,
+                baseTopPadB
+            )
+            binding.panelScroll.setPadding(
+                binding.panelScroll.paddingLeft,
+                binding.panelScroll.paddingTop,
+                binding.panelScroll.paddingRight,
+                insets.bottom
+            )
+            windowInsets
+        }
+        ViewCompat.requestApplyInsets(binding.rootContainer)
     }
 
     private fun initPlayer() {
