@@ -1,0 +1,3 @@
+-keep class com.watermark.studio.model.** { *; }
+-keep class androidx.media3.** { *; }
+-dontwarn androidx.media3.**

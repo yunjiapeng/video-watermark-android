@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Watermark Studio</string>
+    <string name="import_video">导入视频</string>
+    <string name="export_video">导出 MP4</string>
+    <string name="tab_layers">图层</string>
+    <string name="tab_content">内容</string>
+    <string name="tab_transform">位置</string>
+    <string name="tab_motion">动态</string>
+</resources>
