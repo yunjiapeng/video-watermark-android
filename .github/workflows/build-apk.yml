@@ -4,6 +4,10 @@ on:
   workflow_dispatch:
   push:
     branches: [ main, master ]
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
 
 jobs:
   build-signed-apk:
@@ -73,8 +77,33 @@ jobs:
           "$APKSIGNER" verify --print-certs "$APK_PATH"
           cp "$APK_PATH" "${{ runner.temp }}/VideoWatermarkStudio-release-signed.apk"
 
-      - name: Upload Signed Release APK
+      - name: Upload Signed Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: VideoWatermarkStudio-Signed-APK
           path: ${{ runner.temp }}/VideoWatermarkStudio-release-signed.apk
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK_FILE="${{ runner.temp }}/VideoWatermarkStudio-release-signed.apk"
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            REL_TAG="${{ github.ref_name }}"
+            REL_TITLE="Video Watermark Studio ${REL_TAG}"
+          else
+            REL_TAG="latest"
+            REL_TITLE="Video Watermark Studio (Latest Signed APK)"
+          fi
+
+          NOTES="原生 Kotlin + AndroidX Media3 硬件加速视频水印正式签名版 APK（Commit: ${{ github.sha }}）。"
+
+          if gh release view "$REL_TAG" >/dev/null 2>&1; then
+            gh release upload "$REL_TAG" "$APK_FILE" --clobber
+            gh release edit "$REL_TAG" --title "$REL_TITLE" --notes "$NOTES" --target "${{ github.sha }}"
+          else
+            gh release create "$REL_TAG" "$APK_FILE" \
+              --title "$REL_TITLE" \
+              --notes "$NOTES" \
+              --target "${{ github.sha }}"
+          fi
